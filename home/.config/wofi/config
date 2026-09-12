@@ -1,0 +1,9 @@
+show=drun
+width=560
+height=420
+prompt=Search applications…
+allow_images=true
+image_size=28
+insensitive=true
+term=foot
+normal_window=false

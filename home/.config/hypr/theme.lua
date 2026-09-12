@@ -1,0 +1,15 @@
+return {
+    background = "060b1e",
+    panel = "0b1128",
+    surface = "151d38",
+    border = "3c486d",
+    text = "ffcead",
+    muted = "a3bfd1",
+    accent = "7d82d9",
+    violet = "c89dc1",
+    selection = "293356",
+    dim = "6d7db6",
+    warning = "ed5b5a",
+    desktop = "060b1e",
+    terminal = "060b1e",
+}

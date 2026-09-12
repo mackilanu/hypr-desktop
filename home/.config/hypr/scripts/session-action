@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+case "${1:-}" in
+    logout)
+        if command -v hyprshutdown >/dev/null; then exec hyprshutdown
+        elif command -v uwsm >/dev/null && uwsm check is-active; then exec uwsm stop
+        else exec hyprctl eval 'hl.dispatch(hl.dsp.exit())'
+        fi ;;
+    restart) exec systemctl reboot ;;
+    shutdown) exec systemctl poweroff ;;
+    *) exit 2 ;;
+esac

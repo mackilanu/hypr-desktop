@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Read or set persistent Hyprland sensitivity: mouse-speed [-1.0 ... 1.0]."""
+import os, re, subprocess, sys
+from pathlib import Path
+p=Path.home()/'.config/hypr/hyprland.lua'
+s=p.read_text()
+if len(sys.argv)==1:
+    print(re.search(r'local mouseSensitivity = ([-.0-9]+)',s).group(1));sys.exit()
+try:
+    value=float(sys.argv[1])
+    if not -1 <= value <= 1 or len(sys.argv)!=2: raise ValueError()
+except ValueError:
+    sys.exit('Usage: mouse-speed NUMBER (between -1 and 1; 0 is the default)')
+s,count=re.subn(r'local mouseSensitivity = [-.0-9]+',f'local mouseSensitivity = {value:g}',s)
+if count!=1:sys.exit('Could not locate the mouse sensitivity setting.')
+p.write_text(s)
+if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'):
+    subprocess.run(['hyprctl','reload'],check=True)
+print(f'Mouse sensitivity: {value:g}')

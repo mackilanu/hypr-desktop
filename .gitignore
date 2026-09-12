@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.theme-tmp
+*.before-*
+*.bak-*
+.staging/
+*.log

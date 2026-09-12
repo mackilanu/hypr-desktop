@@ -1,0 +1,91 @@
+# Tokyo Night notifications — native Wayland, matching the Quickshell bar.
+[global]
+    follow = mouse
+    origin = top-right
+    width = 380
+    height = (0, 220)
+    # Wayland already excludes the top bar; only add a small gap.
+    offset = (12, 8)
+    notification_limit = 4
+    gap_size = 8
+    padding = 16
+    horizontal_padding = 18
+    text_icon_padding = 14
+    frame_width = 1
+    corner_radius = 8
+    font = Adwaita Sans 11
+    markup = full
+    format = "<small>%a</small>\n<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    word_wrap = yes
+    ellipsize = end
+    icon_theme = Adwaita
+    enable_recursive_icon_lookup = true
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 40
+    icon_corner_radius = 6
+    show_age_threshold = 60
+    history_length = 50
+    sticky_history = no
+    indicate_hidden = yes
+    stack_duplicates = true
+    hide_duplicate_count = false
+    progress_bar = true
+    progress_bar_height = 6
+    progress_bar_frame_width = 0
+    progress_bar_corner_radius = 3
+    progress_bar_min_width = 180
+    progress_bar_max_width = 320
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = context
+    mouse_right_click = close_current
+    dmenu = /usr/bin/wofi --dmenu --prompt "Notification actions"
+    browser = /usr/bin/xdg-open
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[urgency_low]
+background = "#0b1128"
+foreground = "#a3bfd1"
+frame_color = "#3c486d"
+highlight = "#3c486d"
+timeout = 4
+
+[urgency_normal]
+background = "#0b1128"
+foreground = "#ffcead"
+frame_color = "#7d82d9"
+highlight = "#7d82d9"
+timeout = 7
+
+[urgency_critical]
+background = "#0b1128"
+foreground = "#ffcead"
+frame_color = "#ed5b5a"
+highlight = "#ed5b5a"
+timeout = 0

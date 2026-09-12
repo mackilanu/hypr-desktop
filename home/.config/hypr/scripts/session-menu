@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec quickshell ipc -c mint call bar session

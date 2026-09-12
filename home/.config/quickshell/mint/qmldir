@@ -1,0 +1,18 @@
+module Mint
+singleton Theme 1.0 Theme.qml
+singleton Settings 1.0 Settings.qml
+Chip 1.0 Chip.qml
+PanelPopup 1.0 PanelPopup.qml
+VolumeSlider 1.0 VolumeSlider.qml
+HoverTip 1.0 HoverTip.qml
+TrayMenu 1.0 TrayMenu.qml
+Launcher 1.0 Launcher.qml
+Background 1.0 Background.qml
+ThemePicker 1.0 ThemePicker.qml
+PanelHeader 1.0 PanelHeader.qml
+SectionLabel 1.0 SectionLabel.qml
+Osd 1.0 Osd.qml
+SystemSettings 1.0 SystemSettings.qml
+
+ClipboardHistory 1.0 ClipboardHistory.qml
+Dock 1.0 Dock.qml

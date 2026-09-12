@@ -1,0 +1,8 @@
+* { font-family: "Adwaita Sans"; font-size: 14px; }
+window { background: #0b1128; color: #ffcead; border: 1px solid #3c486d; border-radius: 12px; }
+#outer-box { padding: 18px; }
+#input { background: #151d38; color: #ffcead; border: none; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+#entry { padding: 12px; border-radius: 7px; }
+#entry:selected { background: #293356; }
+#text:selected { color: #7d82d9; }
+#img { margin-right: 12px; }

@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+p=Path.home()/'.config/quickshell/mint/dock/pins.json'
+action, app=sys.argv[1:]
+pins=json.loads(p.read_text())
+if action=='add' and app not in pins: pins.append(app)
+elif action=='remove': pins=[x for x in pins if x!=app]
+elif action in ('left','right') and app in pins:
+    i=pins.index(app); j=max(0,min(len(pins)-1,i+(-1 if action=='left' else 1)))
+    pins[i],pins[j]=pins[j],pins[i]
+else: sys.exit(0)
+tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(pins,indent=2)+'\n');tmp.replace(p)

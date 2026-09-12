@@ -1,0 +1,27 @@
+{
+  "$schema": "../schema.json",
+  "name": "Ethereal",
+  "font": "Adwaita Sans",
+  "colors": {
+    "background": "#060b1e",
+    "panel": "#0b1128",
+    "surface": "#151d38",
+    "border": "#3c486d",
+    "text": "#ffcead",
+    "muted": "#a3bfd1",
+    "accent": "#7d82d9",
+    "violet": "#c89dc1",
+    "selection": "#293356",
+    "dim": "#6d7db6",
+    "warning": "#ed5b5a",
+    "desktop": "#060b1e",
+    "terminal": "#060b1e"
+  },
+  "terminal_palette": [
+    "#3c486d", "#ed5b5a", "#92a593", "#e9bb4f",
+    "#7d82d9", "#c89dc1", "#a3bfd1", "#f99957",
+    "#6d7db6", "#faaaa9", "#c4cfc4", "#f7dc9c",
+    "#c2c4f0", "#ead7e7", "#dfeaf0", "#ffcead"
+  ],
+  "default_wallpaper": "wallpapers/1-cosmic.webp"
+}

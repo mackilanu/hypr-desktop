@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Desktop Appearance
+Comment=Choose a desktop theme and wallpaper
+Exec=quickshell ipc -c mint call bar themes
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;

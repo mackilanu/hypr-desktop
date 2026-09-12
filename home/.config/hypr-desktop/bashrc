@@ -1,0 +1,7 @@
+# Sourced from the user's existing .bashrc; no personal shell history is shipped.
+export PATH="$HOME/.local/bin:$PATH"
+alias ls='eza --icons'
+alias ll='eza --icons -l'
+bind '"\e[A": history-search-backward'
+bind '"\e[B": history-search-forward'
+if command -v starship >/dev/null; then eval "$(starship init bash)"; fi

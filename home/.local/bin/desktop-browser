@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Choose or launch the user's default web browser."""
+import argparse, configparser, json, os, subprocess, sys
+from pathlib import Path
+
+def browsers():
+    roots = [Path(os.environ.get('XDG_DATA_HOME', Path.home()/'.local/share'))]
+    roots += [Path(p) for p in os.environ.get('XDG_DATA_DIRS', '/usr/local/share:/usr/share').split(':') if p]
+    seen, result = set(), []
+    for root in roots:
+        for file in sorted((root/'applications').rglob('*.desktop')):
+            identifier = str(file.relative_to(root/'applications')).replace('/', '-')
+            if identifier in seen: continue
+            seen.add(identifier)
+            entry = configparser.ConfigParser(interpolation=None, strict=False)
+            try:
+                entry.read(file, encoding='utf-8'); section = entry['Desktop Entry']
+                if section.get('Hidden', 'false') == 'true' or section.get('NoDisplay', 'false') == 'true': continue
+                if section.get('Type') != 'Application': continue
+                if 'x-scheme-handler/https' not in section.get('MimeType', '').split(';'): continue
+                result.append({'id': identifier, 'name': section.get('Name', identifier), 'icon': section.get('Icon', '')})
+            except (OSError, configparser.Error, KeyError): continue
+    return sorted(result, key=lambda b: b['name'].casefold())
+
+def current():
+    return subprocess.check_output(['xdg-mime', 'query', 'default', 'x-scheme-handler/https'], text=True, timeout=10).strip()
+
+parser=argparse.ArgumentParser(description=__doc__)
+sub=parser.add_subparsers(dest='action', required=True)
+sub.add_parser('catalog'); p=sub.add_parser('launch'); p.add_argument('--private', action='store_true')
+p=sub.add_parser('set'); p.add_argument('desktop_id')
+args=parser.parse_args()
+try:
+    if args.action=='catalog': print(json.dumps({'browsers': browsers(), 'current': current()}))
+    elif args.action=='set':
+        if args.desktop_id not in [b['id'] for b in browsers()]: raise ValueError('Choose an installed web browser.')
+        for mime in ['x-scheme-handler/http', 'x-scheme-handler/https', 'text/html', 'application/xhtml+xml']:
+            subprocess.run(['xdg-mime', 'default', args.desktop_id, mime], check=True, timeout=10)
+        if current()!=args.desktop_id: raise ValueError('The default browser could not be updated.')
+        print('Default browser updated')
+    else:
+        browser=current()
+        if not browser: raise ValueError('Choose a default browser in System Settings first.')
+        if args.private:
+            import gi
+            gi.require_version('GioUnix', '2.0')
+            from gi.repository import Gio, GioUnix
+            app = GioUnix.DesktopAppInfo.new(browser)
+            if app is None: raise ValueError('The default browser is no longer installed.')
+            action = next((a for a in app.list_actions() if 'private' in a.lower() or 'incognito' in a.lower()), None)
+            if not action: raise ValueError('This browser does not provide a private-window desktop action.')
+            app.launch_action(action, Gio.AppLaunchContext())
+        else:
+            os.execvp('gtk-launch', ['gtk-launch', browser])
+except (OSError, ValueError, subprocess.SubprocessError) as error:
+    print(str(error), file=sys.stderr); sys.exit(1)

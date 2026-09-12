@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Directory-based desktop palettes. Use `desktop-theme --help`."""
+import argparse, datetime, json, os, re, shutil, signal, subprocess, sys
+from pathlib import Path
+HOME = Path.home()
+CONFIG = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config'))
+ROOT = CONFIG / 'desktop-themes'
+STATE = HOME / '.local/state/desktop-theme/current.json'
+SHELL = CONFIG / 'quickshell/mint'
+KEYS = 'background panel surface border text muted accent violet selection dim warning desktop terminal'.split()
+EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp', '.svg'}
+
+def read_theme(name):
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', name): raise ValueError('Theme folder names may contain letters, numbers, underscores and hyphens.')
+    folder = ROOT / name
+    data = json.loads((folder / 'theme.json').read_text())
+    for key in KEYS:
+        if not re.fullmatch(r'#[0-9a-fA-F]{6}', data.get('colors', {}).get(key, '')): raise ValueError(f'{name}: missing or invalid color {key}')
+    if len(data.get('terminal_palette', [])) != 16 or any(not re.fullmatch(r'#[0-9a-fA-F]{6}', c) for c in data['terminal_palette']): raise ValueError(f'{name}: terminal_palette needs 16 #RRGGBB colors')
+    wallpapers = []
+    candidates = list(data.get('wallpapers', [])) + [str(p.relative_to(folder)) for p in sorted((folder / 'wallpapers').glob('*')) if p.suffix.lower() in EXTENSIONS]
+    for filename in candidates:
+        p = Path(filename).expanduser()
+        if not p.is_absolute(): p = folder / p
+        p = p.resolve()
+        if p.is_file() and p.suffix.lower() in EXTENSIONS and str(p) not in [w['path'] for w in wallpapers]:
+            wallpapers.append({'name': p.stem.replace('-', ' ').title(), 'path': str(p), 'url': p.as_uri()})
+    return data, wallpapers
+
+def catalog():
+    result = []
+    for folder in sorted(ROOT.iterdir()):
+        if not folder.is_dir() or not (folder/'theme.json').exists(): continue
+        try:
+            data, wallpapers = read_theme(folder.name)
+            result.append({'id': folder.name, 'name': data.get('name', folder.name), 'colors': data['colors'], 'wallpapers': wallpapers})
+        except (ValueError, OSError) as error:
+            print(error, file=sys.stderr)
+    return result
+
+def reload_terminals(colors, palette):
+    # OSC writes go to the PTY slave's output, never to shell input. Identify
+    # each PTY from Foot's own master descriptor (also supports server mode).
+    sequence = ''.join(f'\x1b]4;{i};{color}\x1b\\' for i, color in enumerate(palette))
+    sequence += ''.join(f'\x1b]{code};{color}\x1b\\' for code, color in
+                        [(10, colors['text']), (11, colors['terminal']),
+                         (12, colors['text']), (17, colors['selection']), (19, colors['text'])])
+    updated = set()
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit(): continue
+        try:
+            if proc.stat().st_uid != os.getuid(): continue
+            executable = (proc/'exe').resolve().name
+            if executable == 'ghostty':
+                # Only signal processes with a registered SIGUSR2 handler.
+                status = (proc/'status').read_text()
+                caught = re.search(r'^SigCgt:\s*([0-9a-f]+)', status, re.M)
+                if caught and int(caught[1], 16) & (1 << (signal.SIGUSR2 - 1)):
+                    os.kill(int(proc.name), signal.SIGUSR2)
+            if executable != 'foot': continue
+            for info in (proc/'fdinfo').iterdir():
+                match = re.search(r'^tty-index:\s*(\d+)', info.read_text(), re.M)
+                if not match: continue
+                tty = '/dev/pts/' + match[1]
+                if tty in updated: continue
+                fd = os.open(tty, os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK)
+                try: os.write(fd, sequence.encode())
+                finally: os.close(fd)
+                updated.add(tty)
+        except (OSError, ValueError):
+            # A terminal may exit while the process table is being inspected.
+            continue
+
+def apply(name, wallpaper=None, reload=True):
+    data, wallpapers = read_theme(name)
+    c = data['colors']; palette = data['terminal_palette']
+    if wallpaper is None: wallpaper = data.get('default_wallpaper', '')
+    if wallpaper:
+        p = Path(wallpaper).expanduser()
+        if not p.is_absolute(): p = ROOT/name/p
+        p = p.resolve()
+        if not p.is_file() or p.suffix.lower() not in EXTENSIONS: raise ValueError('Wallpaper must be an existing PNG, JPEG, WebP or SVG image.')
+        wallpaper = str(p)
+    wallpaper_url = Path(wallpaper).as_uri() if wallpaper else ''
+    outputs = {}
+    shell_theme = json.dumps(dict(c, font=data.get('font', 'Adwaita Sans'), wallpaper=wallpaper_url), indent=2)+'\n'
+    outputs[CONFIG/'hypr/theme.lua'] = 'return {\n'+''.join(f'    {key} = "{value[1:]}",\n' for key,value in ((k,c[k]) for k in KEYS))+'}\n'
+    outputs[CONFIG/'wofi/style.css'] = f'''* {{ font-family: "Adwaita Sans"; font-size: 14px; }}
+window {{ background: {c['panel']}; color: {c['text']}; border: 1px solid {c['border']}; border-radius: 12px; }}
+#outer-box {{ padding: 18px; }}
+#input {{ background: {c['surface']}; color: {c['text']}; border: none; border-radius: 8px; padding: 14px; margin-bottom: 12px; }}
+#entry {{ padding: 12px; border-radius: 7px; }}
+#entry:selected {{ background: {c['selection']}; }}
+#text:selected {{ color: {c['accent']}; }}
+#img {{ margin-right: 12px; }}
+'''
+    dunst = CONFIG/'dunst/dunstrc'
+    text = dunst.read_text().split('[urgency_low]')[0]
+    for urgency,fg,border,timeout in [('low',c['muted'],c['border'],4),('normal',c['text'],c['accent'],7),('critical',c['text'],c['warning'],0)]:
+        text += f'\n[urgency_{urgency}]\nbackground = "{c["panel"]}"\nforeground = "{fg}"\nframe_color = "{border}"\nhighlight = "{border}"\ntimeout = {timeout}\n'
+    outputs[dunst] = text
+    foot = CONFIG/'foot/foot.ini'
+    text = foot.read_text().split('[colors-dark]')[0].replace('# Tokyo Night — matches Ghostty and the desktop shell.', '# Colors follow the selected desktop theme.')
+    text += f'[colors-dark]\nbackground={c["terminal"][1:]}\nforeground={c["text"][1:]}\ncursor={c["terminal"][1:]} {c["text"][1:]}\nselection-background={c["selection"][1:]}\nselection-foreground={c["text"][1:]}\n'
+    text += ''.join(f'{"regular" if i<8 else "bright"}{i%8}={color[1:]}\n' for i,color in enumerate(palette))
+    outputs[foot] = text
+    ghostty = CONFIG/'ghostty/config.ghostty'
+    text = ghostty.read_text().split('# Tokyo Night')[0].split('# Desktop theme')[0].rstrip()+'\n\n# Desktop theme (generated)\n'
+    text += f'background = {c["terminal"]}\nforeground = {c["text"]}\ncursor-color = {c["text"]}\nselection-background = {c["selection"]}\nselection-foreground = {c["text"]}\n'
+    text += ''.join(f'palette = {i}={color}\n' for i,color in enumerate(palette))
+    outputs[ghostty] = text
+    # Validate everything before making changes, and retain previous files.
+    backup = HOME/'.local/state/desktop-theme/backups'/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    for file,text in outputs.items():
+        file.parent.mkdir(parents=True,exist_ok=True)
+        if file.exists():
+            dst=backup/file.relative_to(CONFIG);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(file,dst)
+        temporary=file.with_name(file.name+'.theme-tmp');temporary.write_text(text);temporary.replace(file)
+    STATE.parent.mkdir(parents=True,exist_ok=True)
+    STATE.write_text(json.dumps({'theme':name,'wallpaper':wallpaper},indent=2)+'\n')
+    if reload and os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'): subprocess.run(['hyprctl','reload'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    if reload: subprocess.run(['dunstctl','reload'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=5)
+    if reload: reload_terminals(c, palette)
+    # Publish the palette after the other applications have been updated.
+    file = SHELL/'palette.json'
+    dst = backup/file.relative_to(CONFIG); dst.parent.mkdir(parents=True, exist_ok=True)
+    if file.exists(): shutil.copy2(file, dst)
+    temporary = file.with_name(file.name+'.theme-tmp')
+    temporary.write_text(shell_theme); temporary.replace(file)
+    print('Applied '+data.get('name',name))
+
+parser=argparse.ArgumentParser(description=__doc__)
+sub=parser.add_subparsers(dest='action',required=True)
+sub.add_parser('list');sub.add_parser('catalog');sub.add_parser('choose')
+p=sub.add_parser('apply');p.add_argument('theme');p.add_argument('--wallpaper',default=None);p.add_argument('--no-reload',action='store_true')
+p=sub.add_parser('wallpapers');p.add_argument('theme')
+p=sub.add_parser('validate');p.add_argument('theme')
+args=parser.parse_args()
+try:
+    if args.action=='catalog': print(json.dumps({'themes':catalog(),'current':json.loads(STATE.read_text()) if STATE.exists() else {}}))
+    elif args.action=='list': print('\n'.join(t['id']+' — '+t['name'] for t in catalog()))
+    elif args.action=='wallpapers': print('\n'.join(w['path'] for w in read_theme(args.theme)[1]))
+    elif args.action=='validate': read_theme(args.theme);print('Theme valid')
+    elif args.action=='choose': sys.exit(subprocess.call(['quickshell','ipc','-c','mint','call','bar','themes']))
+    elif args.action=='apply': apply(args.theme,args.wallpaper,not args.no_reload)
+except (ValueError,OSError,subprocess.TimeoutExpired) as error:
+    print(str(error),file=sys.stderr);sys.exit(1)
