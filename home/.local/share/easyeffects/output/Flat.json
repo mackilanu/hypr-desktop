@@ -1,0 +1,8 @@
+{
+  "output": {
+    "plugins_order": [],
+    "blocklist": [
+      "cs2"
+    ]
+  }
+}

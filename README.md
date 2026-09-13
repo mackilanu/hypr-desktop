@@ -1,7 +1,7 @@
 # hypr-desktop
 
 An Arch Linux desktop built around Hyprland and Quickshell. Exported from the
-working desktop on 2026-09-12. This installs the desktop **after Arch is installed**;
+working desktop on 2026-09-13. This installs the desktop **after Arch is installed**;
 it does not partition disks, install a kernel/bootloader, configure encryption,
 or select GPU drivers. It is a starting point for a future distribution.
 
@@ -13,31 +13,35 @@ or select GPU drivers. It is a starting point for a future distribution.
 - Persistent, searchable text/PNG clipboard history.
 - Optional macOS-inspired dock with saved pins, magnification and context menus.
 - Ethereal, Tokyo Night, Nord, and their wallpapers; themes apply live to the shell,
-  Foot, Ghostty, Dunst, Hyprland, and LazyVim.
+  Foot, Ghostty, Dunst, Hyprland, Hyprlock, Cava, btop, Herdr, and LazyVim.
 - Foot default terminal; Adwaita Sans UI font; JetBrains Mono Nerd terminal font.
 - HyprQuickshot screenshots on Super+Shift+S.
 - 125% display scaling, unscaled XWayland, subtle window transparency.
 - Optional Steam with `GDK_DPI_SCALE=1.25` and silent startup.
 - Optional GDM with automatic login to Hyprland.
+- EasyEffects headset presets and CS2 audio routing; see [audio notes](docs/AUDIO.md).
+- Limine appearance and boot/snapshot configuration references in `extras/`; see
+  [snapshot setup](docs/SNAPSHOTS.md). These boot changes are not applied by the desktop installer.
 
 The initial appearance matches the exported setup: **Ethereal / Cosmic**, Swedish
-keyboard, mouse sensitivity -0.4, and the dock disabled (toggle in System Settings).
+keyboard, flat mouse acceleration and sensitivity -0.15, and the dock disabled (toggle in System Settings).
 The removed hyprbars/title-bar plugin is not included.
 
 ## Install on fresh Arch
 
 Prerequisites: bootable x86_64 Arch, working graphics drivers and networking,
 a regular user with a home directory and sudo access. Log in as that user.
-Have the repository cloned/copied locally; then:
+Clone the repository, then run:
 
 ```sh
 sudo pacman -Syu --needed git python sudo
+git clone https://github.com/mackilanu/hypr-desktop.git
 cd hypr-desktop
 ./install.sh --dry-run --with-steam --gdm --autologin
 ./install.sh --with-steam --gdm --autologin
 ```
 
-The second command installs the complete exported desktop including Steam and
+The final command installs the complete exported desktop including Steam and
 GDM autologin. Pacman will ask about package changes; sudo may ask for a password.
 Steam enables Arch's multilib repository. The installer uses a full `pacman -Syu`
 upgrade, never a partial upgrade. Required packages are in `packages/` and use
@@ -113,7 +117,10 @@ when apps access saved secrets. The themed Polkit agent handles privilege prompt
 | Super+Shift+T | Themes and wallpapers |
 | Super+Shift+V | Clipboard history |
 | Super+Shift+S | Screenshot |
-| Super+Shift+B | Default browser |
+| Super+Shift+Enter | Default browser |
+| Ctrl+Super+Q | Lock with Hyprlock |
+| Super+Shift+B | Floating btop in Foot |
+| Super+Shift+F | Floating GNOME Files |
 | Super+Ctrl+B | Private browser window |
 | Super+T | Float/tile |
 | Super+F | Fullscreen |
@@ -123,7 +130,7 @@ when apps access saved secrets. The themed Polkit agent handles privilege prompt
 
 Right-click the app icon in the top bar for System Settings, including the dock
 toggle and default browser. Dock pins live in `~/.config/quickshell/mint/dock/`.
-Use `desktop-dock on|off|toggle` or `mouse-speed -0.4` from the terminal.
+Use `desktop-dock on|off|toggle` or `mouse-speed -0.15` from the terminal.
 Themes live in `~/.config/desktop-themes/`; each includes a JSON palette and wallpapers.
 
 ## Repository layout

@@ -1,6 +1,6 @@
 -- Tokyo Night / Hyprland 0.56+. See README.md for shortcuts and customization.
 -- Mouse speed: -1.0 (slowest) to 1.0 (fastest); 0 is the default.
-local mouseSensitivity = -0.4
+local mouseSensitivity = -0.15
 local theme = dofile(os.getenv("HOME") .. "/.config/hypr/theme.lua")
 
 -- ASUS VG34VQL3A; fallback rule also scales additional displays to 125%.
@@ -23,7 +23,7 @@ hl.config({
         shadow = { enabled = true, range = 24, render_power = 3, color = 'rgba(00000088)' },
         blur = { enabled = true, size = 6, passes = 2 },
     },
-    input = { sensitivity = mouseSensitivity, kb_layout = 'se', follow_mouse = 1, touchpad = { natural_scroll = true } },
+    input = { sensitivity = mouseSensitivity, accel_profile = 'flat', kb_layout = 'se', follow_mouse = 1, touchpad = { natural_scroll = true } },
     dwindle = { preserve_split = true },
     misc = { disable_hyprland_logo = true, background_color = 'rgb(' .. theme.desktop .. ')' },
     animations = { enabled = true },
@@ -37,17 +37,21 @@ hl.on('hyprland.start', function()
     hl.exec_cmd('quickshell -c mint-auth -n')
     hl.exec_cmd('quickshell -c mint --no-duplicate')
     hl.exec_cmd('dunst')
+    hl.exec_cmd('easyeffects --service-mode --hide-window')
     -- Steam autostart is enabled by the installer with --with-steam.
 end)
 local function app(key, command)
     hl.bind(key, hl.dsp.exec_cmd(command))
 end
 app('SUPER + Return', 'foot')
+app('CTRL + SUPER + Q', 'hyprlock')
+app('SUPER + SHIFT + B', 'foot --app-id=desktop-btop -e btop')
+app('SUPER + SHIFT + F', 'nautilus --new-window')
+app('SUPER + SHIFT + Return', '~/.local/bin/desktop-browser launch')
 app('SUPER + Space', 'quickshell ipc -c mint call bar apps')
 app('SUPER + Escape', '~/.config/hypr/scripts/session-menu')
 app('SUPER + E', 'nautilus')
 app('SUPER + B', 'firefox')
-app('SUPER + SHIFT + B', '~/.local/bin/desktop-browser launch')
 app('SUPER + CTRL + B', '~/.local/bin/desktop-browser launch --private')
 app('SUPER + SHIFT + T', 'quickshell ipc -c mint call bar themes')
 app('SUPER + N', 'dunstctl history-pop')
@@ -83,3 +87,7 @@ app('SUPER + SHIFT + V', 'quickshell ipc -c mint call bar clipboard')
 
 -- Frosted glass behind the floating dock.
 hl.layer_rule({match = {namespace = "mint-dock"}, blur = true, ignore_alpha = 0.2})
+
+-- Floating utility windows. Ordinary Foot terminals keep their usual layout.
+hl.window_rule({name = "floating-btop", match = {class = "desktop-btop"}, float = true, size = "1100 700", center = true})
+hl.window_rule({name = "floating-files", match = {class = "org.gnome.Nautilus"}, float = true, size = "1100 750", center = true})

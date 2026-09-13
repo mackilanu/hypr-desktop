@@ -1,0 +1,29 @@
+onboarding = false
+
+[keys]
+switch_tab = "alt+1..9"
+
+[theme]
+name = "terminal"
+auto_switch = false
+
+[theme.custom]
+accent = "#7d82d9"
+panel_bg = "#060b1e"
+sidebar_bg = "#0b1128"
+active_row_bg = "#151d38"
+selection_bg = "#293356"
+surface0 = "#151d38"
+surface1 = "#3c486d"
+surface_dim = "#0b1128"
+overlay0 = "#6d7db6"
+overlay1 = "#a3bfd1"
+text = "#ffcead"
+subtext0 = "#a3bfd1"
+mauve = "#c89dc1"
+green = "#92a593"
+yellow = "#e9bb4f"
+red = "#ed5b5a"
+blue = "#7d82d9"
+teal = "#a3bfd1"
+peach = "#f99957"

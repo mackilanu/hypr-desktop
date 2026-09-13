@@ -46,3 +46,8 @@ curl
 starship
 eza
 fastfetch
+cava
+btop
+hyprlock
+easyeffects
+lsp-plugins-lv2

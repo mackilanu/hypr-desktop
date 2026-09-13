@@ -1,0 +1,9 @@
+# Managed desktop snapshot integration
+TARGET_OS_NAME="Arch Linux"
+ESP_PATH="/boot"
+ENABLE_UKI=yes
+ENABLE_ENROLL_LIMINE_CONFIG=no
+MAX_SNAPSHOT_ENTRIES=10
+LIMIT_USAGE_PERCENT=75
+RESTORE_METHOD=replace
+# Kernel command line is discovered from /etc/kernel/cmdline or /proc/cmdline.

@@ -1,0 +1,11 @@
+[EffectsPipelines]
+processAllInputs=false
+processAllOutputs=true
+
+[StreamOutputs]
+blocklist=cs2
+
+[Window]
+outputAutoloadingFallbackPreset=Flat
+outputAutoloadingUsesFallback=true
+showTrayIcon=false

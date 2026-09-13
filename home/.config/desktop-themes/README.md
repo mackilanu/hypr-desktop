@@ -56,7 +56,7 @@ Previous generated files are backed up under
 
 ## Mouse speed
 
-The pointer is set to `-0.25` (slower than default). Set any value from -1 to 1:
+The pointer uses flat acceleration and sensitivity `-0.15`. Set any value from -1 to 1:
 
 ```sh
 ~/.local/bin/mouse-speed -0.35
@@ -80,3 +80,10 @@ The integration lives in `~/.config/nvim/lua/config/desktop_theme.lua` and
 The standalone `mint-auth` Quickshell config provides the Polkit password prompt.
 It watches the same desktop palette, so theme switches apply immediately.
 Hyprland starts it automatically. The KDE agent remains installed as a fallback.
+
+## Terminal utilities
+
+Cava, btop, and Herdr follow the selected desktop palette automatically.
+Running Cava and btop reload their colors; the active local Herdr server reloads
+its configuration without stopping sessions. Other application settings are preserved.
+Herdr must be installed separately; the installer includes Cava and btop.

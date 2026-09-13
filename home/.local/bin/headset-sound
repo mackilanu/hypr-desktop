@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+case "${1:-}" in
+  on) easyeffects --bypass 2 ;;
+  off) easyeffects --bypass 1 ;;
+  toggle) easyeffects --bypass-toggle ;;
+  open) easyeffects ;;
+  *) printf 'Usage: headset-sound on|off|toggle|open\n'; exit 2 ;;
+esac
